@@ -6,35 +6,49 @@
   <title>Os Guri da Rodagem - Controle Financeiro</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fonte Inter -->
+  <!-- Fontes Plus Jakarta Sans (Títulos) e Inter (Textos e Números) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Configurações base e suavização de fontes */
+    /* Configurações base, tipografia premium e suavização */
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #060911;
+      background: radial-gradient(circle at top center, #0f172a 0%, #060911 55%, #04060b 100%);
       color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, strong, #valDia, #valMes, #periodoRealizado {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    /* Efeito de vidro sutil e curvas refinadas para os cards */
+    .card-ui {
+      background: linear-gradient(160deg, rgba(16, 24, 42, 0.92) 0%, rgba(11, 17, 30, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 1.5rem;
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
     }
     /* Estilo sutil para inputs nativos no modo escuro */
     input[type="month"]::-webkit-calendar-picker-indicator,
     input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(0.8);
+      filter: invert(0.85);
       cursor: pointer;
     }
     /* Animação suave ao trocar de aba */
     .tab-panel {
       display: none;
-      animation: fadeIn 0.2s ease-out;
+      animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .tab-panel.active {
       display: block;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(6px) scale(0.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     /* Barra de rolagem discreta */
     ::-webkit-scrollbar {
@@ -49,20 +63,45 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-24 flex justify-center">
+<body class="min-h-screen pb-28 flex justify-center">
   <!-- Container principal responsivo estilo app mobile -->
-  <div class="w-full max-w-md px-3.5 pt-3.5">
+  <div class="w-full max-w-md px-4 pt-4">
 
     <!-- Cabeçalho superior -->
-    <header class="flex items-center justify-center bg-[#0e1525] border border-slate-800/80 rounded-2xl px-4 py-3.5 mb-3 shadow-lg">
+    <header class="card-ui flex items-center justify-center px-4 py-4 mb-3.5">
       <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-xl overflow-hidden border border-emerald-500/40 bg-transparent flex items-center justify-center shrink-0 shadow-md">
-          <!-- Logo enviada pelo usuário com recorte e zoom para eliminar totalmente a borda branca -->
-          <img
-            src="1000669571_2.jpg"
-            alt="Logo Os Guri da Rodagem"
-            class="w-full h-full object-cover scale-[1.28]"
-          />
+        <div class="w-12 h-12 rounded-2xl overflow-hidden border border-emerald-400/40 bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+          <svg class="w-11 h-11" viewBox="0 0 100 100" role="img" aria-label="Logo ET Os Guri da Rodagem">
+            <defs>
+              <radialGradient id="neonGreen" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#86efac" />
+                <stop offset="55%" stop-color="#22c55e" />
+                <stop offset="100%" stop-color="#15803d" />
+              </radialGradient>
+              <linearGradient id="visorGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a855f7" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.25" />
+              </linearGradient>
+            </defs>
+            <!-- Estrelas -->
+            <circle cx="20" cy="20" r="1.5" fill="#fff" opacity="0.8"/>
+            <circle cx="80" cy="18" r="2" fill="#e879f9" opacity="0.9"/>
+            <circle cx="72" cy="30" r="1.2" fill="#fff" opacity="0.7"/>
+            <circle cx="28" cy="32" r="1.2" fill="#38bdf8" opacity="0.8"/>
+            <!-- Cabeça do ET -->
+            <ellipse cx="50" cy="48" rx="26" ry="30" fill="url(#neonGreen)"/>
+            <!-- Olhos -->
+            <ellipse cx="38" cy="46" rx="8" ry="12" transform="rotate(-18 38 46)" fill="#060911"/>
+            <ellipse cx="62" cy="46" rx="8" ry="12" transform="rotate(18 62 46)" fill="#060911"/>
+            <!-- Brilho nos olhos -->
+            <circle cx="36" cy="41" r="2.5" fill="#4ade80" opacity="0.9"/>
+            <circle cx="60" cy="41" r="2.5" fill="#4ade80" opacity="0.9"/>
+            <!-- Sorriso -->
+            <path d="M40 62 Q50 70 60 62" stroke="#060911" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- Detalhe de pino/rodagem na base -->
+            <path d="M18 82 Q50 70 82 82" stroke="url(#visorGlow)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <path d="M18 82 Q50 70 82 82" stroke="#4ade80" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>
         </div>
         <div class="text-left">
           <h1 class="text-lg font-extrabold leading-tight tracking-tight text-white">Os Guri da Rodagem</h1>
@@ -72,96 +111,96 @@
     </header>
 
     <!-- Seletor de Mês (exibido apenas na aba Metas) -->
-    <div id="mesFiltroBox" class="hidden flex items-center justify-between bg-[#0e1525] border border-slate-800/80 rounded-xl px-3.5 py-2.5 mb-3">
+    <div id="mesFiltroBox" class="hidden card-ui flex items-center justify-between px-4 py-2.5 mb-3.5 !rounded-2xl">
       <span class="text-sm text-slate-400 font-medium">Mês:</span>
       <input
         type="month"
         id="mesFiltro"
         onchange="render()"
-        class="bg-[#060911] border border-slate-700/80 text-slate-100 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500"
+        class="bg-[#060911]/90 border border-slate-700/70 text-slate-100 text-sm font-medium rounded-xl px-3.5 py-1.5 focus:outline-none focus:border-emerald-400 transition"
       />
     </div>
 
     <!-- Indicador da Data Atual (exibido apenas na aba Início) -->
-    <div id="diaAtualBox" class="flex items-center justify-between bg-[#0e1525] border border-slate-800/80 rounded-xl px-3.5 py-2.5 mb-3">
+    <div id="diaAtualBox" class="card-ui flex items-center justify-center gap-2.5 px-4 py-2.5 mb-3.5 !rounded-2xl">
       <span class="text-sm text-slate-400 font-medium">Dia:</span>
-      <span id="diaAtualTxt" class="bg-[#060911] border border-slate-700/80 text-emerald-300 text-sm font-semibold rounded-lg px-3 py-1.5">--/--/----</span>
+      <span id="diaAtualTxt" class="bg-[#060911]/90 border border-emerald-500/25 text-emerald-300 text-sm font-bold rounded-xl px-3.5 py-1.5 tracking-wide">--/--/----</span>
     </div>
 
     <!-- Banner de feedback (substitui alert()) -->
-    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-2xl transition-all"></div>
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 backdrop-blur-md border border-emerald-500/30 text-white text-sm font-semibold px-5 py-2.5 rounded-2xl shadow-2xl transition-all"></div>
 
     <!-- ==================== ABA 1: INÍCIO ==================== -->
-    <main id="tab-home" class="tab-panel active space-y-3">
+    <main id="tab-home" class="tab-panel active space-y-3.5">
 
       <!-- Card: Meta Diária -->
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold tracking-wider uppercase text-slate-400">Meta Diária (Hoje)</span>
-          <span id="badgeDia" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+      <div class="card-ui p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[11px] font-bold tracking-widest uppercase text-slate-400">Meta Diária (Hoje)</span>
+          <span id="badgeDia" class="text-[11px] font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
             Em andamento
           </span>
         </div>
         <div class="flex items-end justify-between gap-2">
           <div>
-            <span class="block text-[11px] text-slate-400">Líquido hoje</span>
-            <div id="valDia" class="text-3xl font-extrabold text-white tracking-tight">R$ 0,00</div>
+            <span class="block text-[11px] text-slate-400 font-medium">Líquido hoje</span>
+            <div id="valDia" class="text-3xl font-extrabold text-white tracking-tight mt-0.5">R$ 0,00</div>
             <div id="metaDiaTxt" class="text-xs text-slate-400 mt-1">Meta: R$ 0,00</div>
           </div>
           <div class="text-right">
-            <span class="block text-xs text-slate-400">Saldo da meta</span>
+            <span class="block text-xs text-slate-400 font-medium">Saldo da meta</span>
             <strong id="saldoDia" class="text-lg font-bold text-amber-400">R$ 0,00</strong>
           </div>
         </div>
         <!-- Barra de progresso diária -->
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-3 mb-2">
-          <div id="barDia" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="w-full h-2.5 bg-slate-800/80 rounded-full overflow-hidden mt-4 mb-2.5">
+          <div id="barDia" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
-        <p id="msgDia" class="text-xs text-slate-300">Faltam R$ 0,00 para bater a meta de hoje.</p>
+        <p id="msgDia" class="text-xs text-slate-300 font-medium">Faltam R$ 0,00 para bater a meta de hoje.</p>
       </div>
 
       <!-- Grade: Valor Bruto e Valor Líquido (Hoje) -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-          <span class="block text-xs text-slate-400 leading-snug">Valor Bruto (Hoje)</span>
-          <strong id="brutoDia" class="block text-xl font-extrabold text-emerald-400 mt-1.5">R$ 0,00</strong>
-          <span class="block text-[11px] text-slate-400 mt-1">Ganhos lançados hoje</span>
+      <div class="grid grid-cols-2 gap-3.5">
+        <div class="card-ui p-4">
+          <span class="block text-xs text-slate-400 font-medium leading-snug">Valor Bruto (Hoje)</span>
+          <strong id="brutoDia" class="block text-xl font-extrabold text-emerald-400 mt-2">R$ 0,00</strong>
+          <span class="block text-[11px] text-slate-500 mt-1">Ganhos lançados hoje</span>
         </div>
-        <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-          <span class="block text-xs text-slate-400 leading-snug">Valor Líquido (Hoje)</span>
-          <strong id="liqDia" class="block text-xl font-extrabold text-sky-400 mt-1.5">R$ 0,00</strong>
-          <span class="block text-[11px] text-slate-400 mt-1">Bruto menos despesas</span>
+        <div class="card-ui p-4">
+          <span class="block text-xs text-slate-400 font-medium leading-snug">Valor Líquido (Hoje)</span>
+          <strong id="liqDia" class="block text-xl font-extrabold text-sky-400 mt-2">R$ 0,00</strong>
+          <span class="block text-[11px] text-slate-500 mt-1">Bruto menos despesas</span>
         </div>
       </div>
 
       <!-- Grade: Despesas do Dia e Valor por KM (Hoje) -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-          <span class="block text-xs text-slate-400 leading-snug">Despesas do Dia</span>
-          <strong id="despDia" class="block text-xl font-extrabold text-rose-400 mt-1.5">R$ 0,00</strong>
-          <span class="block text-[11px] text-slate-400 mt-1">Gastos lançados hoje</span>
+      <div class="grid grid-cols-2 gap-3.5">
+        <div class="card-ui p-4">
+          <span class="block text-xs text-slate-400 font-medium leading-snug">Despesas do Dia</span>
+          <strong id="despDia" class="block text-xl font-extrabold text-rose-400 mt-2">R$ 0,00</strong>
+          <span class="block text-[11px] text-slate-500 mt-1">Gastos lançados hoje</span>
         </div>
-        <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-          <span class="block text-xs text-slate-400 leading-snug">Valor por KM (Hoje)</span>
-          <strong id="valorPorKmHoje" class="block text-xl font-extrabold text-sky-400 mt-1.5">R$ 0,00/km</strong>
-          <span id="kmHojeTotalTxt" class="block text-[11px] text-slate-400 mt-1">0,0 km rodados</span>
+        <div class="card-ui p-4">
+          <span class="block text-xs text-slate-400 font-medium leading-snug">Valor por KM (Hoje)</span>
+          <strong id="valorPorKmHoje" class="block text-xl font-extrabold text-sky-400 mt-2">R$ 0,00/km</strong>
+          <span id="kmHojeTotalTxt" class="block text-[11px] text-slate-500 mt-1">0,0 km rodados</span>
         </div>
       </div>
 
       <!-- Lista rápida dos lançamentos do dia -->
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
+      <div class="card-ui p-5">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold tracking-wider uppercase text-slate-400">Lançamentos de Hoje</span>
-          <button onclick="setTab('add')" class="text-xs font-semibold text-emerald-400 hover:underline">Ver todos</button>
+          <span class="text-[11px] font-bold tracking-widest uppercase text-slate-400">Lançamentos de Hoje</span>
+          <button onclick="setTab('add')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition">Ver todos</button>
         </div>
-        <ul id="listaHome" class="divide-y divide-slate-800/80 text-sm"></ul>
+        <ul id="listaHome" class="divide-y divide-slate-800/70 text-sm"></ul>
       </div>
     </main>
 
     <!-- ==================== ABA 2: LANÇAR ==================== -->
-    <section id="tab-add" class="tab-panel space-y-3">
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3">Novo Lançamento</h2>
+    <section id="tab-add" class="tab-panel space-y-3.5">
+      <div class="card-ui p-5">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-3.5">Novo Lançamento</h2>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Data</label>
@@ -189,25 +228,25 @@
           <label class="block text-xs text-slate-400 mb-1">Descrição</label>
           <input type="text" id="descLanc" placeholder="Uber, 99, GNV..." class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
-        <button onclick="addLanc()" class="w-full mt-4 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm py-3 rounded-xl transition">
+        <button onclick="addLanc()" class="w-full mt-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-emerald-500/20 transition">
           Salvar Lançamento
         </button>
       </div>
 
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Histórico do Mês</h3>
-        <ul id="listaLanc" class="divide-y divide-slate-800/80 text-sm"></ul>
+      <div class="card-ui p-5">
+        <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2">Histórico do Mês</h3>
+        <ul id="listaLanc" class="divide-y divide-slate-800/70 text-sm"></ul>
       </div>
     </section>
 
     <!-- ==================== ABA 3: METAS ==================== -->
-    <section id="tab-goals" class="tab-panel space-y-3">
+    <section id="tab-goals" class="tab-panel space-y-3.5">
 
       <!-- Card: Meta Mensal (Líquida) - movido da aba Início -->
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold tracking-wider uppercase text-slate-400">Meta Mensal (Líquida)</span>
-          <span id="pctMesBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+      <div class="card-ui p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[11px] font-bold tracking-widest uppercase text-slate-400">Meta Mensal (Líquida)</span>
+          <span id="pctMesBadge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
             0.0%
           </span>
         </div>
@@ -222,36 +261,36 @@
           </div>
         </div>
         <!-- Barra de progresso mensal -->
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-3 mb-2">
-          <div id="barMes" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="w-full h-2.5 bg-slate-800/80 rounded-full overflow-hidden mt-4 mb-2.5">
+          <div id="barMes" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
-        <p id="mediaRestante" class="text-xs text-slate-300">Média necessária nos 22 dias restantes: R$ 0,00/dia</p>
+        <p id="mediaRestante" class="text-xs text-slate-300 font-medium">Média necessária nos 22 dias restantes: R$ 0,00/dia</p>
       </div>
 
       <!-- Grade Mensal: Faturamento Bruto, Despesas Totais e Valor por KM (Mês) -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-          <span class="block text-xs text-slate-400 leading-snug">Faturamento Bruto (Mês)</span>
+      <div class="grid grid-cols-2 gap-3.5">
+        <div class="card-ui p-4">
+          <span class="block text-xs text-slate-400 font-medium leading-snug">Faturamento Bruto (Mês)</span>
           <strong id="brutoMes" class="block text-xl font-extrabold text-emerald-400 mt-2">R$ 0,00</strong>
         </div>
-        <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-          <span class="block text-xs text-slate-400 leading-snug">Despesas Totais (Mês)</span>
+        <div class="card-ui p-4">
+          <span class="block text-xs text-slate-400 font-medium leading-snug">Despesas Totais (Mês)</span>
           <strong id="despMes" class="block text-xl font-extrabold text-rose-400 mt-2">R$ 0,00</strong>
         </div>
       </div>
 
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg flex items-center justify-between">
+      <div class="card-ui p-4 flex items-center justify-between">
         <div>
-          <span class="block text-xs text-slate-400 leading-snug">Valor por KM (Mês)</span>
-          <span id="kmMesTotalTxt" class="block text-[11px] text-slate-400 mt-0.5">0,0 km no mês</span>
+          <span class="block text-xs text-slate-400 font-medium leading-snug">Valor por KM (Mês)</span>
+          <span id="kmMesTotalTxt" class="block text-[11px] text-slate-500 mt-0.5">0,0 km no mês</span>
         </div>
         <strong id="valorPorKmMes" class="text-xl font-extrabold text-sky-400">R$ 0,00/km</strong>
       </div>
 
       <!-- Card: Resumo de Despesas do Mês por categoria/descrição -->
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
+      <div class="card-ui p-5">
         <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-bold tracking-wider uppercase text-slate-300">Resumo de Despesas (Mês)</span>
+          <span class="text-[11px] font-bold tracking-widest uppercase text-slate-300">Resumo de Despesas (Mês)</span>
           <span id="resumoDespQtd" class="text-[11px] font-semibold text-slate-400">0 categorias</span>
         </div>
         <p class="text-[11px] text-slate-400 mb-3">Soma automática agrupada pelo nome lançado (ex: GNV, Etanol).</p>
@@ -259,10 +298,10 @@
       </div>
 
       <!-- Card: Desenvolvimento da Semana (Gráfico de barras em HTML/CSS puro) -->
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
+      <div class="card-ui p-5">
         <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-bold tracking-wider uppercase text-slate-300">Desenvolvimento da Semana</span>
-          <span id="semanaTotalTxt" class="text-xs font-semibold text-emerald-400">R$ 0,00</span>
+          <span class="text-[11px] font-bold tracking-widest uppercase text-slate-300">Desenvolvimento da Semana</span>
+          <span id="semanaTotalTxt" class="text-xs font-bold text-emerald-400">R$ 0,00</span>
         </div>
         <p class="text-[11px] text-slate-400 mb-3">Acompanhe o saldo líquido de cada dia em relação à meta diária.</p>
 
@@ -276,10 +315,10 @@
       </div>
 
       <!-- Card: Filtro / Seletor de Período -->
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
+      <div class="card-ui p-5">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-bold tracking-wider uppercase text-slate-300">Desempenho por Período</span>
-          <span id="periodoPctBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">0.0%</span>
+          <span class="text-[11px] font-bold tracking-widest uppercase text-slate-300">Desempenho por Período</span>
+          <span id="periodoPctBadge" class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">0.0%</span>
         </div>
 
         <div class="grid grid-cols-4 gap-1.5 mb-3">
@@ -315,10 +354,10 @@
     </section>
 
     <!-- ==================== ABA 4: CONFIGURAÇÕES ==================== -->
-    <section id="tab-backup" class="tab-panel space-y-3">
+    <section id="tab-backup" class="tab-panel space-y-3.5">
       <!-- Card: Configurar Metas (movido da aba Metas) -->
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-1">Configurar Metas</h2>
+      <div class="card-ui p-5">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-1">Configurar Metas</h2>
         <p class="text-xs text-slate-400 mb-4">Ao digitar a Meta Mensal ou os dias trabalhados, a Meta Diária é ajustada automaticamente.</p>
 
         <div class="grid grid-cols-2 gap-3">
@@ -359,21 +398,21 @@
           <p class="text-[11px] text-slate-400 mt-1.5">Fórmula: Meta Mensal ÷ Dias Trabalhados</p>
         </div>
 
-        <button onclick="salvarMetas()" class="w-full mt-4 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm py-3 rounded-xl transition">
+        <button onclick="salvarMetas()" class="w-full mt-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-emerald-500/20 transition">
           Salvar Metas
         </button>
       </div>
 
-      <div class="bg-[#0e1525] border border-slate-800/80 rounded-2xl p-4 shadow-lg">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-1">Backup Offline</h2>
+      <div class="card-ui p-5">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-1">Backup Offline</h2>
         <p class="text-xs text-slate-400 mb-4">
           Seus dados ficam salvos localmente no navegador (<code class="text-sky-300">ctrl_motorista_v1</code>). Exporte um JSON para segurança.
         </p>
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="exportar()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm py-3 rounded-xl transition">
+          <button onclick="exportar()" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-white font-semibold text-sm py-3 rounded-2xl transition">
             Exportar JSON
           </button>
-          <button onclick="document.getElementById('imp').click()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm py-3 rounded-xl transition">
+          <button onclick="document.getElementById('imp').click()" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-white font-semibold text-sm py-3 rounded-2xl transition">
             Importar JSON
           </button>
         </div>
@@ -381,7 +420,7 @@
       </div>
 
       <!-- Card criativo de créditos do desenvolvedor -->
-      <div class="relative overflow-hidden bg-gradient-to-br from-[#0e1525] via-[#111c33] to-[#0a1a24] border border-emerald-500/30 rounded-2xl p-4 shadow-lg">
+      <div class="card-ui relative overflow-hidden !bg-gradient-to-br from-[#0f172a] via-[#111c33] to-[#0a1d24] !border-emerald-500/30 p-5">
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0 text-emerald-400">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -401,8 +440,8 @@
   </div>
 
   <!-- Barra de Navegação Inferior (4 abas) -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-[#0b1120]/95 backdrop-blur-md border-t border-slate-800/90 z-30">
-    <div class="max-w-md mx-auto grid grid-cols-4 px-2 py-1.5">
+  <nav class="fixed bottom-0 left-0 right-0 bg-[#080d19]/90 backdrop-blur-xl border-t border-slate-800/80 z-30">
+    <div class="max-w-md mx-auto grid grid-cols-4 px-2.5 py-2 gap-1">
       <button data-tab="home" onclick="setTab('home')" class="nav-btn flex flex-col items-center gap-1 py-2 rounded-xl text-emerald-400 bg-emerald-500/10 transition">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
