@@ -99,6 +99,20 @@
                 </div>
             </div>
 
+            <!-- Quilometragem do Dia (Visualização, abaixo dos valores) -->
+            <div class="glass-card p-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                        <i class="fa-solid fa-road text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-white">Quilometragem do Dia</p>
+                        <p class="text-[11px] text-slate-400">Lançado na aba Lançar</p>
+                    </div>
+                </div>
+                <p id="diaKMValor" class="text-lg font-extrabold text-amber-400 tabular-nums">0,0 km</p>
+            </div>
+
             <!-- Meta Diária Rápida -->
             <div class="glass-card p-4">
                 <div class="flex items-center justify-between text-xs mb-2">
@@ -141,6 +155,12 @@
                 <div class="flex justify-between text-xs text-slate-300 tabular-nums">
                     <span>Realizado: <strong id="mesLiquido" class="text-white">R$ 0,00</strong></span>
                     <span>Alvo: <strong id="mesMetaAlvo" class="text-emerald-400">R$ 0,00</strong></span>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs tabular-nums">
+                    <span class="text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-road text-amber-400"></i> Total rodado no mês
+                    </span>
+                    <strong id="mesKMTotal" class="text-amber-400">0,0 km</strong>
                 </div>
             </div>
 
@@ -702,6 +722,7 @@
             document.getElementById('diaDespesa').textContent = fmtBRL(dDesp);
             document.getElementById('diaLiquido').textContent = fmtBRL(dLiq);
             document.getElementById('diaRSKM').textContent = dKM > 0 ? fmtRSKM(dBruto / dKM) : 'R$ 0,00';
+            document.getElementById('diaKMValor').textContent = fmtKM(dKM);
             document.getElementById('diaKM').textContent = `${fmtKM(dKM)} rodados`;
             document.getElementById('diaMetaAlvo').textContent = `Meta: ${fmtBRL(metaDiaVal)}`;
             document.getElementById('diaMetaPct').textContent = `${pctDia}%`;
@@ -735,6 +756,7 @@
             document.getElementById('mesBruto').textContent = fmtBRL(mBruto);
             document.getElementById('mesDespesa').textContent = fmtBRL(mDesp);
             document.getElementById('mesLiquido').textContent = fmtBRL(mLiq);
+            document.getElementById('mesKMTotal').textContent = fmtKM(mKM);
             document.getElementById('mesRSKM').textContent = mKM > 0 ? fmtRSKM(mBruto / mKM) : 'R$ 0,00';
             document.getElementById('mesMetaAlvo').textContent = fmtBRL(db.metaMes);
             document.getElementById('mesMetaPct').textContent = `${pctMes}%`;
