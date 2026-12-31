@@ -124,7 +124,12 @@
     <!-- Indicador da Data Atual (exibido apenas na aba Início) -->
     <div id="diaAtualBox" class="card-ui flex items-center justify-center gap-2.5 px-4 py-2.5 mb-3.5 !rounded-2xl">
       <span class="text-sm text-slate-400 font-medium">Dia:</span>
-      <span id="diaAtualTxt" class="bg-[#060911]/90 border border-emerald-500/25 text-emerald-300 text-sm font-bold rounded-xl px-3.5 py-1.5 tracking-wide">--/--/----</span>
+      <input
+        type="date"
+        id="diaFiltro"
+        onchange="render()"
+        class="bg-[#060911]/90 border border-emerald-500/25 text-emerald-300 text-sm font-bold rounded-xl px-3.5 py-1.5 tracking-wide focus:outline-none focus:border-emerald-400 transition cursor-pointer"
+      />
     </div>
 
     <!-- Banner de feedback (substitui alert()) -->
@@ -200,7 +205,10 @@
     <!-- ==================== ABA 2: LANÇAR ==================== -->
     <section id="tab-add" class="tab-panel space-y-3.5">
       <div class="card-ui p-5">
-        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-3.5">Novo Lançamento</h2>
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 id="formLancTitle" class="text-xs font-bold uppercase tracking-widest text-slate-300">Novo Lançamento</h2>
+          <button type="button" id="btnCancelEdit" onclick="cancelEdit()" class="hidden text-xs font-semibold text-rose-400 hover:text-rose-300 transition">Cancelar edição</button>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Data</label>
@@ -228,7 +236,7 @@
           <label class="block text-xs text-slate-400 mb-1">Descrição</label>
           <input type="text" id="descLanc" placeholder="Uber, 99, GNV..." class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
-        <button onclick="addLanc()" class="w-full mt-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-emerald-500/20 transition">
+        <button id="btnSaveLanc" onclick="addLanc()" class="w-full mt-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-emerald-500/20 transition">
           Salvar Lançamento
         </button>
       </div>
@@ -305,6 +313,20 @@
         </div>
         <p class="text-[11px] text-slate-400 mb-3">Acompanhe o saldo líquido de cada dia em relação à meta diária.</p>
 
+        <!-- Navegação de semanas (sempre abre na semana atual) -->
+        <div class="flex items-center justify-between bg-[#060911]/80 border border-slate-800 rounded-xl px-2 py-1.5 mb-2">
+          <button type="button" onclick="mudarSemana(-1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-emerald-400 transition" title="Semana anterior">
+            ‹
+          </button>
+          <div class="text-center">
+            <span id="semanaRangeTxt" class="block text-xs font-bold text-slate-200">Semana atual</span>
+            <button type="button" id="btnVoltarSemanaAtual" onclick="irSemanaAtual()" class="hidden text-[10px] font-semibold text-emerald-400 hover:text-emerald-300 transition">Voltar para semana atual</button>
+          </div>
+          <button type="button" id="btnProxSemana" onclick="mudarSemana(1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-emerald-400 transition disabled:opacity-30 disabled:cursor-not-allowed" title="Próxima semana">
+            ›
+          </button>
+        </div>
+
         <div id="graficoSemana" class="flex items-end justify-between gap-1.5 h-36 pt-6 pb-1 px-1 border-b border-slate-800"></div>
 
         <div class="flex items-center justify-center gap-4 mt-3 text-[11px] text-slate-400">
@@ -314,31 +336,37 @@
         </div>
       </div>
 
-      <!-- Card: Filtro / Seletor de Período -->
+      <!-- Card: Filtro / Seletor de Período (Data Inicial e Final) -->
       <div class="card-ui p-5">
         <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-bold tracking-widest uppercase text-slate-300">Desempenho por Período</span>
           <span id="periodoPctBadge" class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">0.0%</span>
         </div>
 
-        <div class="grid grid-cols-4 gap-1.5 mb-3">
-          <button type="button" onclick="setPeriodoDias(7)" data-dias="7" class="periodo-btn py-2 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition">7 dias</button>
-          <button type="button" onclick="setPeriodoDias(15)" data-dias="15" class="periodo-btn py-2 rounded-xl text-xs font-bold border border-slate-700/80 bg-[#060911] text-slate-300 transition">15 dias</button>
-          <button type="button" onclick="setPeriodoDias(30)" data-dias="30" class="periodo-btn py-2 rounded-xl text-xs font-bold border border-slate-700/80 bg-[#060911] text-slate-300 transition">30 dias</button>
-          <input
-            type="number"
-            min="1"
-            max="365"
-            id="diasCustomInput"
-            placeholder="Dias"
-            oninput="setPeriodoCustom(this.value)"
-            class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-2 py-2 text-center text-xs font-semibold text-white focus:outline-none focus:border-emerald-500"
-          />
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Data inicial</label>
+            <input
+              type="date"
+              id="periodoInicioInput"
+              onchange="renderPeriodo()"
+              class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Data final</label>
+            <input
+              type="date"
+              id="periodoFimInput"
+              onchange="renderPeriodo()"
+              class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
         </div>
 
         <div class="flex items-end justify-between gap-2">
           <div>
-            <span id="periodoLabel" class="block text-[11px] text-slate-400">Últimos 7 dias (líquido)</span>
+            <span id="periodoLabel" class="block text-[11px] text-slate-400">Período selecionado (líquido)</span>
             <strong id="periodoRealizado" class="text-2xl font-extrabold text-white">R$ 0,00</strong>
           </div>
           <div class="text-right">
@@ -349,92 +377,79 @@
         <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-3 mb-2">
           <div id="periodoBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
-        <p id="periodoMsg" class="text-xs text-slate-300">Resumo referente aos últimos 7 dias.</p>
+        <p id="periodoMsg" class="text-xs text-slate-300">Selecione as datas inicial e final para consultar.</p>
+
+        <!-- Detalhamento dia a dia (exibido quando mais de 1 dia for selecionado) -->
+        <div id="periodoDetalheBox" class="hidden mt-3.5 pt-3 border-t border-slate-800/80">
+          <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Valores por Dia</span>
+          <ul id="periodoDetalheLista" class="divide-y divide-slate-800/60 text-xs max-h-56 overflow-y-auto pr-1"></ul>
+        </div>
       </div>
     </section>
 
     <!-- ==================== ABA 4: CONFIGURAÇÕES ==================== -->
     <section id="tab-backup" class="tab-panel space-y-3.5">
-      <!-- Card: Configurar Metas (movido da aba Metas) -->
+
+      <!-- Card: Configurar Metas -->
       <div class="card-ui p-5">
-        <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-1">Configurar Metas</h2>
-        <p class="text-xs text-slate-400 mb-4">Ao digitar a Meta Mensal ou os dias trabalhados, a Meta Diária é ajustada automaticamente.</p>
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300">Configurar Metas</h2>
+          <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Automático</span>
+        </div>
+        <p class="text-[11px] text-slate-400 mb-4">Defina sua meta mensal líquida e os dias trabalhados para calcular a meta diária.</p>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Meta Mensal (R$)</label>
-            <input
-              type="number"
-              step="0.01"
-              id="metaMes"
-              placeholder="5000"
-              oninput="calcMetaDia()"
-              class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
-            />
+            <label for="metaMes" class="block text-xs text-slate-400 mb-1">Meta Mensal (R$)</label>
+            <input type="number" step="0.01" id="metaMes" placeholder="5000.00" class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Dias / Mês</label>
-            <input
-              type="number"
-              min="1"
-              max="31"
-              id="diasMes"
-              placeholder="22"
-              oninput="calcMetaDia()"
-              class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
-            />
+            <label for="diasMes" class="block text-xs text-slate-400 mb-1">Dias no Mês</label>
+            <input type="number" min="1" max="31" id="diasMes" placeholder="22" class="w-full bg-[#060911] border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
 
         <div class="mt-3">
-          <label class="block text-xs text-slate-400 mb-1">Meta Diária (calculada automaticamente)</label>
-          <input
-            type="number"
-            step="0.01"
-            id="metaDia"
-            readonly
-            class="w-full bg-slate-900/90 border border-emerald-500/40 text-emerald-400 font-bold rounded-xl px-3 py-2.5 text-base focus:outline-none cursor-not-allowed"
-          />
-          <p class="text-[11px] text-slate-400 mt-1.5">Fórmula: Meta Mensal ÷ Dias Trabalhados</p>
+          <label for="metaDia" class="block text-xs text-slate-400 mb-1">Meta Diária Calculada (R$)</label>
+          <input type="number" step="0.01" id="metaDia" readonly class="w-full bg-[#060911]/60 border border-slate-800 rounded-xl px-3 py-2.5 text-sm font-bold text-emerald-400 cursor-not-allowed" />
         </div>
 
-        <button onclick="salvarMetas()" class="w-full mt-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-emerald-500/20 transition">
+        <button type="button" onclick="saveMeta()" class="w-full mt-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3 rounded-2xl shadow-lg shadow-emerald-500/20 transition">
           Salvar Metas
         </button>
       </div>
 
+      <!-- Card: Backup Offline -->
       <div class="card-ui p-5">
         <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-1">Backup Offline</h2>
-        <p class="text-xs text-slate-400 mb-4">
-          Seus dados ficam salvos localmente no navegador (<code class="text-sky-300">ctrl_motorista_v1</code>). Exporte um JSON para segurança.
-        </p>
+        <p class="text-[11px] text-slate-400 mb-4">Seus lançamentos ficam salvos neste aparelho. Exporte um arquivo JSON para guardar com segurança ou importar em outro celular.</p>
+
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="exportar()" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-white font-semibold text-sm py-3 rounded-2xl transition">
-            Exportar JSON
+          <button type="button" onclick="exportar()" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs py-3 rounded-2xl transition flex items-center justify-center gap-2">
+            <span>⬇</span> Exportar JSON
           </button>
-          <button onclick="document.getElementById('imp').click()" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-white font-semibold text-sm py-3 rounded-2xl transition">
-            Importar JSON
-          </button>
+          <label class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs py-3 rounded-2xl transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>⬆</span> Importar JSON
+            <input type="file" accept=".json,application/json" onchange="importar(event)" class="hidden" />
+          </label>
         </div>
-        <input type="file" id="imp" accept=".json" class="hidden" onchange="importar(event)" />
       </div>
 
-      <!-- Card criativo de créditos do desenvolvedor -->
-      <div class="card-ui relative overflow-hidden !bg-gradient-to-br from-[#0f172a] via-[#111c33] to-[#0a1d24] !border-emerald-500/30 p-5">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0 text-emerald-400">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="16 18 22 12 16 6"></polyline>
-              <polyline points="8 6 2 12 8 18"></polyline>
-            </svg>
+      <!-- Card: Sobre o Desenvolvedor -->
+      <div class="card-ui p-5 relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-center gap-3.5 relative">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-sky-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0 text-emerald-300 font-extrabold text-lg">
+            JS
           </div>
           <div class="min-w-0">
-            <span class="block text-[10px] font-bold uppercase tracking-widest text-emerald-400">Créditos do App</span>
-            <p class="text-sm font-bold text-white leading-snug mt-0.5">Desenvolvido por José Santiago</p>
-            <p class="text-xs text-slate-400 mt-0.5">Os Guri da Rodagem · Controle Financeiro Offline</p>
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-emerald-400">Sobre o Desenvolvedor</span>
+            <h3 class="text-sm font-extrabold text-white mt-0.5">José Santiago</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Idealizado e desenvolvido com foco em praticidade para quem vive a correria da rodagem.</p>
           </div>
         </div>
       </div>
+
     </section>
 
   </div>
@@ -477,18 +492,18 @@
     // Chave mantida para preservar lançamentos existentes no localStorage
     const DB_KEY = 'ctrl_motorista_v1';
 
-    // Quantidade de dias selecionada no filtro de período da aba Metas
-    let periodoDias = 7;
+    // Deslocamento em semanas no gráfico (0 = semana atual, -1 = semana anterior, etc.)
+    let semanaOffset = 0;
+
+    // Guarda o ID do lançamento em edição (null quando for novo lançamento)
+    let editingId = null;
 
     // Formatador de moeda padrão brasileiro
-    const fmtBRL = (v) =>
-      new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
-
-    // Formatador de valor por KM
-    const fmtKM = (v) => `${(Number(v) || 0).toFixed(1).replace('.', ',')} km`;
+    const fmtBRL = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const fmtKM = (v) => `${(Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
     const fmtRSKM = (v) => `${fmtBRL(v)}/km`;
 
-    // Estado inicial seguro
+    // Carrega os dados salvos no localStorage ou cria um estado inicial
     let db = loadDB();
 
     function loadDB() {
@@ -500,22 +515,124 @@
             metaMes: Number(parsed.metaMes) || 5000,
             diasMes: Math.max(1, Number(parsed.diasMes) || 22),
             metaDia: Number(parsed.metaDia) || 0,
-            lancs: Array.isArray(parsed.lancs)
-              ? parsed.lancs.map((item) => ({
-                  id: item.id || Date.now() + Math.random(),
-                  data: item.data || '',
-                  tipo: item.tipo === 'gasto' ? 'gasto' : 'ganho',
-                  valor: Number(item.valor) || 0,
-                  km: Number(item.km) || 0, // Fallback seguro para registros antigos sem km
-                  desc: item.desc || (item.tipo === 'gasto' ? 'Despesa' : 'Ganho')
-                }))
-              : []
+            lancs: Array.isArray(parsed.lancs) ? parsed.lancs : []
           };
         }
       } catch (e) {
         console.error('Erro ao carregar dados locais:', e);
       }
       return { metaMes: 5000, diasMes: 22, metaDia: 5000 / 22, lancs: [] };
+    }
+
+    // Adiciona um novo lançamento ou atualiza um existente quando em modo de edição
+    function addLanc() {
+      const data = document.getElementById('dataLanc').value;
+      const tipo = document.getElementById('tipoLanc').value;
+      const valor = Number(document.getElementById('valorLanc').value);
+      const km = Math.max(0, Number(document.getElementById('kmLanc').value) || 0);
+      const desc = document.getElementById('descLanc').value.trim() || (tipo === 'ganho' ? 'Ganho' : 'Despesa');
+
+      if (!data || !valor || valor <= 0) {
+        showToast('Preencha a data e um valor válido.');
+        return;
+      }
+
+      if (editingId !== null) {
+        const idx = db.lancs.findIndex((x) => x.id === editingId);
+        if (idx !== -1) {
+          db.lancs[idx] = { ...db.lancs[idx], data, tipo, valor, km, desc };
+        }
+        cancelEdit(false);
+        persist();
+        showToast('Lançamento atualizado!');
+        return;
+      }
+
+      db.lancs.unshift({ id: Date.now(), data, tipo, valor, km, desc });
+      document.getElementById('valorLanc').value = '';
+      document.getElementById('kmLanc').value = '';
+      document.getElementById('descLanc').value = '';
+      persist();
+      showToast('Lançamento salvo!');
+    }
+
+    // Carrega um lançamento no formulário para edição
+    function editLanc(id) {
+      const item = db.lancs.find((x) => x.id === id);
+      if (!item) return;
+
+      editingId = id;
+      document.getElementById('dataLanc').value = item.data || '';
+      document.getElementById('tipoLanc').value = item.tipo === 'gasto' ? 'gasto' : 'ganho';
+      document.getElementById('valorLanc').value = item.valor;
+      document.getElementById('kmLanc').value = item.km > 0 ? item.km : '';
+      document.getElementById('descLanc').value = item.desc || '';
+
+      document.getElementById('formLancTitle').textContent = 'Editar Lançamento';
+      document.getElementById('btnSaveLanc').textContent = 'Atualizar Lançamento';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('valorLanc').focus();
+    }
+
+    // Cancela o modo de edição e restaura o formulário para novo lançamento
+    function cancelEdit(resetDate = true) {
+      editingId = null;
+      if (resetDate) {
+        document.getElementById('dataLanc').value = new Date().toISOString().slice(0, 10);
+      }
+      document.getElementById('tipoLanc').value = 'ganho';
+      document.getElementById('valorLanc').value = '';
+      document.getElementById('kmLanc').value = '';
+      document.getElementById('descLanc').value = '';
+
+      document.getElementById('formLancTitle').textContent = 'Novo Lançamento';
+      document.getElementById('btnSaveLanc').textContent = 'Salvar Lançamento';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    }
+
+    // Exclui um lançamento pelo ID
+    function delLanc(id) {
+      db.lancs = db.lancs.filter((x) => x.id !== id);
+      if (editingId === id) cancelEdit();
+      persist();
+      showToast('Lançamento excluído.');
+    }
+
+    // Salva as configurações de metas mensais e dias trabalhados
+    function saveMeta() {
+      const metaMes = Number(document.getElementById('metaMes').value);
+      const diasMes = Math.max(1, Math.min(31, Number(document.getElementById('diasMes').value) || 22));
+      if (!metaMes || metaMes <= 0) {
+        showToast('Informe uma meta mensal válida.');
+        return;
+      }
+      db.metaMes = metaMes;
+      db.diasMes = diasMes;
+      db.metaDia = metaMes / diasMes;
+      persist();
+      showToast('Metas atualizadas com sucesso!');
+    }
+
+    // Exporta todos os dados do aplicativo em um arquivo JSON
+    function exportar() {
+      try {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const hoje = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `backup-guri-da-rodagem-${hoje}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exportado!');
+      } catch (e) {
+        console.error('Erro ao exportar JSON:', e);
+        showToast('Erro ao exportar backup.');
+      }
     }
 
     // Sincroniza a meta diária com base na meta mensal e nos dias trabalhados
@@ -567,27 +684,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    // Adiciona um novo lançamento (ganho ou despesa) com KM opcional
-    function addLanc() {
-      const data = document.getElementById('dataLanc').value;
-      const tipo = document.getElementById('tipoLanc').value;
-      const valor = Number(document.getElementById('valorLanc').value);
-      const km = Math.max(0, Number(document.getElementById('kmLanc').value) || 0);
-      const desc = document.getElementById('descLanc').value.trim() || (tipo === 'ganho' ? 'Ganho' : 'Despesa');
-
-      if (!data || !valor || valor <= 0) {
-        showToast('Preencha a data e um valor válido.');
-        return;
-      }
-
-      db.lancs.unshift({ id: Date.now(), data, tipo, valor, km, desc });
-      document.getElementById('valorLanc').value = '';
-      document.getElementById('kmLanc').value = '';
-      document.getElementById('descLanc').value = '';
-      persist();
-      showToast('Lançamento salvo!');
-    }
-
     // Atualiza a prévia em tempo real de R$/km no card rápido da aba Início
     function atualizarPreviewKm() {
       const bruto = Number(document.getElementById('brutoHojeInput').value) || 0;
@@ -623,72 +719,181 @@
       showToast('Valor bruto e KM registrados!');
     }
 
-    // Seleciona um período fixo (7, 15 ou 30 dias) na aba Metas
-    function setPeriodoDias(dias) {
-      periodoDias = Math.max(1, Number(dias) || 7);
-      document.getElementById('diasCustomInput').value = '';
-      atualizarBotoesPeriodo();
-      renderPeriodo();
+    // Navega para semana anterior (-1) ou próxima (+1), sem ultrapassar a semana atual
+    function mudarSemana(delta) {
+      const novo = semanaOffset + delta;
+      if (novo > 0) return;
+      semanaOffset = novo;
+      renderGraficoSemana(db.metaDia);
     }
 
-    // Seleciona um período personalizado na aba Metas
-    function setPeriodoCustom(val) {
-      const num = parseInt(val, 10);
-      if (!isNaN(num) && num >= 1) {
-        periodoDias = Math.min(365, num);
-        atualizarBotoesPeriodo();
-        renderPeriodo();
+    // Volta imediatamente para a semana atual
+    function irSemanaAtual() {
+      semanaOffset = 0;
+      renderGraficoSemana(db.metaDia);
+    }
+
+    // Renderiza o gráfico de barras da semana selecionada (Domingo a Sábado)
+    function renderGraficoSemana(metaDia) {
+      const container = document.getElementById('graficoSemana');
+      if (!container) return;
+
+      const hoje = new Date();
+      const inicioSemana = new Date(hoje);
+      inicioSemana.setHours(0, 0, 0, 0);
+      inicioSemana.setDate(hoje.getDate() - hoje.getDay() + (semanaOffset * 7));
+
+      const fimSemana = new Date(inicioSemana);
+      fimSemana.setDate(inicioSemana.getDate() + 6);
+
+      const fmtCurto = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const rangeEl = document.getElementById('semanaRangeTxt');
+      const btnAtual = document.getElementById('btnVoltarSemanaAtual');
+      const btnProx = document.getElementById('btnProxSemana');
+
+      if (rangeEl) {
+        rangeEl.textContent = semanaOffset === 0
+          ? `Semana atual (${fmtCurto(inicioSemana)} - ${fmtCurto(fimSemana)})`
+          : `${fmtCurto(inicioSemana)} - ${fmtCurto(fimSemana)}`;
       }
+      if (btnAtual) btnAtual.classList.toggle('hidden', semanaOffset === 0);
+      if (btnProx) btnProx.disabled = semanaOffset >= 0;
+
+      const nomesDias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const dadosSemana = [];
+      let totalSemana = 0;
+      let maxRef = Math.max(metaDia || 0, 1);
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(inicioSemana);
+        d.setDate(inicioSemana.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        const doDia = db.lancs.filter((x) => x.data === iso);
+        const bruto = doDia.filter((x) => x.tipo === 'ganho').reduce((s, x) => s + Number(x.valor), 0);
+        const desp = doDia.filter((x) => x.tipo === 'gasto').reduce((s, x) => s + Number(x.valor), 0);
+        const liq = bruto - desp;
+        totalSemana += liq;
+        if (Math.abs(liq) > maxRef) maxRef = Math.abs(liq);
+        dadosSemana.push({ label: nomesDias[i], liq, temLanc: doDia.length > 0 });
+      }
+
+      document.getElementById('semanaTotalTxt').textContent = fmtBRL(totalSemana);
+
+      container.innerHTML = dadosSemana.map((d) => {
+        const altura = d.liq > 0 ? Math.max(10, Math.min(100, (d.liq / maxRef) * 100)) : 6;
+        let corBarra = 'bg-slate-700';
+        if (d.temLanc) {
+          corBarra = metaDia > 0 && d.liq >= metaDia ? 'bg-emerald-500' : 'bg-rose-500/85';
+        }
+        return `
+          <div class="flex-1 flex flex-col items-center justify-end h-full">
+            <span class="text-[9px] text-slate-400 mb-1 truncate w-full text-center">
+              ${d.temLanc ? 'R$' + Math.round(d.liq) : '-'}
+            </span>
+            <div class="w-full max-w-[30px] rounded-t-md ${corBarra} transition-all duration-300" style="height: ${altura}%"></div>
+            <span class="text-[10px] font-semibold text-slate-400 mt-1.5">${d.label}</span>
+          </div>
+        `;
+      }).join('');
     }
 
-    function atualizarBotoesPeriodo() {
-      const isCustom = document.getElementById('diasCustomInput').value.trim() !== '';
-      document.querySelectorAll('.periodo-btn').forEach((btn) => {
-        const active = !isCustom && Number(btn.dataset.dias) === periodoDias;
-        btn.className = active
-          ? 'periodo-btn py-2 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition'
-          : 'periodo-btn py-2 rounded-xl text-xs font-bold border border-slate-700/80 bg-[#060911] text-slate-300 transition';
-      });
-    }
+    // Renderiza o resumo do período selecionado (Data Inicial e Final) na aba Metas
+    function renderPeriodo() {
+      const iniInput = document.getElementById('periodoInicioInput');
+      const fimInput = document.getElementById('periodoFimInput');
+      const detalheBox = document.getElementById('periodoDetalheBox');
+      const detalheLista = document.getElementById('periodoDetalheLista');
+      if (!iniInput || !fimInput) return;
 
-    // Calcula automaticamente a meta diária no formulário de Metas
-    function calcMetaDia() {
-      const mes = Number(document.getElementById('metaMes').value) || 0;
-      const dias = Math.max(1, Number(document.getElementById('diasMes').value) || 22);
-      const diaria = mes / dias;
-      document.getElementById('metaDia').value = diaria.toFixed(2);
-    }
+      const iniVal = iniInput.value;
+      const fimVal = fimInput.value;
 
-    // Salva as metas e redireciona para o início
-    function salvarMetas() {
-      const mes = Number(document.getElementById('metaMes').value) || 0;
-      const dias = Math.max(1, Math.min(31, Number(document.getElementById('diasMes').value) || 22));
-      db.metaMes = mes;
-      db.diasMes = dias;
-      db.metaDia = mes / dias;
-      persist();
-      showToast('Metas atualizadas!');
-      setTab('home');
-    }
+      if (!iniVal || !fimVal) {
+        document.getElementById('periodoLabel').textContent = 'Período selecionado (líquido)';
+        document.getElementById('periodoRealizado').textContent = fmtBRL(0);
+        document.getElementById('periodoMeta').textContent = fmtBRL(0);
+        document.getElementById('periodoPctBadge').textContent = '0.0%';
+        document.getElementById('periodoBar').style.width = '0%';
+        document.getElementById('periodoMsg').textContent = 'Selecione a data inicial e a data final.';
+        if (detalheBox) detalheBox.classList.add('hidden');
+        return;
+      }
 
-    // Remove um lançamento pelo ID
-    function delLanc(id) {
-      db.lancs = db.lancs.filter((x) => x.id !== id);
-      persist();
-      showToast('Lançamento removido.');
-    }
+      let inicio = new Date(iniVal + 'T00:00:00');
+      let fim = new Date(fimVal + 'T00:00:00');
+      if (inicio > fim) {
+        const tmp = inicio;
+        inicio = fim;
+        fim = tmp;
+      }
 
-    // Exporta dados em JSON
-    function exportar() {
-      try {
-        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'driverpro-backup.json';
-        a.click();
-        showToast('Backup exportado!');
-      } catch (e) {
-        showToast('Erro ao exportar backup.');
+      const diffMs = fim.getTime() - inicio.getTime();
+      const totalDias = Math.round(diffMs / 86400000) + 1;
+
+      let totalLiq = 0;
+      const linhasDias = [];
+
+      for (let i = 0; i < totalDias; i++) {
+        const d = new Date(inicio);
+        d.setDate(inicio.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        const doDia = db.lancs.filter((x) => x.data === iso);
+        const bruto = doDia.filter((x) => x.tipo === 'ganho').reduce((s, x) => s + Number(x.valor), 0);
+        const desp = doDia.filter((x) => x.tipo === 'gasto').reduce((s, x) => s + Number(x.valor), 0);
+        const liq = bruto - desp;
+        totalLiq += liq;
+        linhasDias.push({ iso, bruto, desp, liq, temLanc: doDia.length > 0 });
+      }
+
+      const metaPeriodo = (db.metaDia || 0) * totalDias;
+      const pct = metaPeriodo > 0 ? (totalLiq / metaPeriodo) * 100 : 0;
+      const diff = metaPeriodo - totalLiq;
+
+      const fmtBR = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+      document.getElementById('periodoLabel').textContent = totalDias === 1
+        ? `Dia ${fmtBR(inicio)} (líquido)`
+        : `${fmtBR(inicio)} a ${fmtBR(fim)} · ${totalDias} dias`;
+      document.getElementById('periodoRealizado').textContent = fmtBRL(totalLiq);
+      document.getElementById('periodoMeta').textContent = fmtBRL(metaPeriodo);
+      document.getElementById('periodoPctBadge').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('periodoBar').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      document.getElementById('periodoBar').className =
+        diff <= 0 && metaPeriodo > 0
+          ? 'h-full bg-emerald-500 rounded-full transition-all duration-300'
+          : 'h-full bg-sky-500 rounded-full transition-all duration-300';
+
+      // Exibe o valor feito em cada dia apenas para os dias com registro
+      if (detalheBox && detalheLista) {
+        if (totalDias > 1) {
+          const diasComRegistro = linhasDias.filter((item) => item.temLanc);
+          detalheBox.classList.remove('hidden');
+          if (diasComRegistro.length > 0) {
+            detalheLista.innerHTML = diasComRegistro.map((item) => {
+              const [a, m, d] = item.iso.split('-');
+              const cor = item.liq >= 0 ? 'text-emerald-400' : 'text-rose-400';
+              return `
+                <li class="py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="block text-slate-200 font-semibold">${d}/${m}/${a}</span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">
+                      Bruto: <span class="text-emerald-400/90 font-medium">${fmtBRL(item.bruto)}</span>
+                      · Desp: <span class="text-rose-400/90 font-medium">${fmtBRL(item.desp)}</span>
+                    </span>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="block text-[10px] text-slate-500">Líquido</span>
+                    <strong class="font-bold ${cor}">${fmtBRL(item.liq)}</strong>
+                  </div>
+                </li>
+              `;
+            }).join('');
+          } else {
+            detalheLista.innerHTML = '<li class="py-2 text-center text-slate-500">Nenhum registro neste período.</li>';
+          }
+        } else {
+          detalheBox.classList.add('hidden');
+          detalheLista.innerHTML = '';
+        }
       }
     }
 
@@ -727,23 +932,29 @@
     }
 
     // Monta o HTML de cada item das listas de lançamentos
-    function buildListItem(item, allowDelete = true) {
+    function buildListItem(item, allowEdit = true) {
       const isGanho = item.tipo === 'ganho';
       const corValor = isGanho ? 'text-emerald-400' : 'text-rose-400';
       const sinal = isGanho ? '+' : '-';
       const dataBR = item.data ? item.data.split('-').reverse().join('/') : '';
       const kmTxt = item.km > 0 ? ` · ${fmtKM(item.km)}` : '';
-      const deleteBtn = allowDelete
-        ? `<button onclick="delLanc(${item.id})" class="text-slate-500 hover:text-rose-400 text-xs px-1.5 py-0.5 rounded transition" title="Excluir">✕</button>`
+      const clickAttr = allowEdit ? `onclick="editLanc(${item.id})"` : '';
+      const cursorClass = allowEdit ? 'cursor-pointer hover:bg-slate-800/40 rounded-xl px-2 -mx-2 transition' : '';
+      const editBtn = allowEdit
+        ? `<button onclick="event.stopPropagation(); editLanc(${item.id})" class="text-slate-400 hover:text-emerald-400 text-xs px-1.5 py-0.5 rounded transition" title="Editar">✎</button>`
+        : '';
+      const deleteBtn = allowEdit
+        ? `<button onclick="event.stopPropagation(); delLanc(${item.id})" class="text-slate-500 hover:text-rose-400 text-xs px-1.5 py-0.5 rounded transition" title="Excluir">✕</button>`
         : '';
       return `
-        <li class="py-2.5 flex items-center justify-between gap-2">
+        <li ${clickAttr} class="py-2.5 flex items-center justify-between gap-2 ${cursorClass}">
           <div class="min-w-0">
             <p class="font-medium text-slate-100 truncate">${escapeHtml(item.desc)}</p>
             <p class="text-[11px] text-slate-400">${dataBR}${kmTxt}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <strong class="font-bold ${corValor}">${sinal} ${fmtBRL(item.valor)}</strong>
+            ${editBtn}
             ${deleteBtn}
           </div>
         </li>
@@ -797,113 +1008,26 @@
       }).join('');
     }
 
-    // Renderiza o gráfico de barras da semana atual (Domingo a Sábado)
-    function renderGraficoSemana(metaDia) {
-      const container = document.getElementById('graficoSemana');
-      if (!container) return;
-
-      const hoje = new Date();
-      const inicioSemana = new Date(hoje);
-      inicioSemana.setHours(0, 0, 0, 0);
-      inicioSemana.setDate(hoje.getDate() - hoje.getDay());
-
-      const nomesDias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-      const dadosSemana = [];
-      let totalSemana = 0;
-      let maxRef = Math.max(metaDia || 0, 1);
-
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(inicioSemana);
-        d.setDate(inicioSemana.getDate() + i);
-        const iso = d.toISOString().slice(0, 10);
-        const doDia = db.lancs.filter((x) => x.data === iso);
-        const bruto = doDia.filter((x) => x.tipo === 'ganho').reduce((s, x) => s + Number(x.valor), 0);
-        const desp = doDia.filter((x) => x.tipo === 'gasto').reduce((s, x) => s + Number(x.valor), 0);
-        const liq = bruto - desp;
-        totalSemana += liq;
-        if (Math.abs(liq) > maxRef) maxRef = Math.abs(liq);
-        dadosSemana.push({ label: nomesDias[i], liq, temLanc: doDia.length > 0 });
-      }
-
-      document.getElementById('semanaTotalTxt').textContent = fmtBRL(totalSemana);
-
-      container.innerHTML = dadosSemana.map((d) => {
-        const altura = d.liq > 0 ? Math.max(10, Math.min(100, (d.liq / maxRef) * 100)) : 6;
-        let corBarra = 'bg-slate-700';
-        if (d.temLanc) {
-          corBarra = metaDia > 0 && d.liq >= metaDia ? 'bg-emerald-500' : 'bg-rose-500/85';
-        }
-        return `
-          <div class="flex-1 flex flex-col items-center justify-end h-full">
-            <span class="text-[9px] text-slate-400 mb-1 truncate w-full text-center">
-              ${d.temLanc ? 'R$' + Math.round(d.liq) : '-'}
-            </span>
-            <div class="w-full max-w-[30px] rounded-t-md ${corBarra} transition-all duration-300" style="height: ${altura}%"></div>
-            <span class="text-[10px] font-semibold text-slate-400 mt-1.5">${d.label}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Renderiza o resumo do período selecionado na aba Metas
-    function renderPeriodo() {
-      const hoje = new Date();
-      hoje.setHours(23, 59, 59, 999);
-      const inicio = new Date();
-      inicio.setHours(0, 0, 0, 0);
-      inicio.setDate(inicio.getDate() - (periodoDias - 1));
-
-      const lancPeriodo = db.lancs.filter((x) => {
-        if (!x.data) return false;
-        const dt = new Date(x.data + 'T12:00:00');
-        return dt >= inicio && dt <= hoje;
-      });
-
-      const bruto = lancPeriodo.filter((x) => x.tipo === 'ganho').reduce((s, x) => s + Number(x.valor), 0);
-      const desp = lancPeriodo.filter((x) => x.tipo === 'gasto').reduce((s, x) => s + Number(x.valor), 0);
-      const liq = bruto - desp;
-      const metaPeriodo = (db.metaDia || 0) * periodoDias;
-      const pct = metaPeriodo > 0 ? (liq / metaPeriodo) * 100 : 0;
-      const diff = metaPeriodo - liq;
-
-      document.getElementById('periodoLabel').textContent = `Últimos ${periodoDias} ${periodoDias === 1 ? 'dia' : 'dias'} (líquido)`;
-      document.getElementById('periodoRealizado').textContent = fmtBRL(liq);
-      document.getElementById('periodoMeta').textContent = fmtBRL(metaPeriodo);
-      document.getElementById('periodoPctBadge').textContent = `${pct.toFixed(1)}%`;
-      document.getElementById('periodoBar').style.width = `${Math.max(0, Math.min(100, pct))}%`;
-      document.getElementById('periodoBar').className =
-        diff <= 0 && metaPeriodo > 0
-          ? 'h-full bg-emerald-500 rounded-full transition-all duration-300'
-          : 'h-full bg-sky-500 rounded-full transition-all duration-300';
-
-      document.getElementById('periodoMsg').textContent =
-        diff <= 0 && metaPeriodo > 0
-          ? `Meta batida! Você superou em ${fmtBRL(Math.abs(diff))}.`
-          : `Faltam ${fmtBRL(Math.max(0, diff))} para a meta de ${periodoDias} dias.`;
-    }
-
     // Atualiza todos os números, barras de progresso e listas
     function render() {
       syncMetaDia();
 
       const hojeISO = new Date().toISOString().slice(0, 10);
+      const diaFiltroEl = document.getElementById('diaFiltro');
+      const diaSel = (diaFiltroEl && diaFiltroEl.value) ? diaFiltroEl.value : hojeISO;
       const mesSel = document.getElementById('mesFiltro').value || hojeISO.slice(0, 7);
 
-      // Atualiza a caixinha do dia correspondente na aba Início
-      const diaAtualEl = document.getElementById('diaAtualTxt');
-      if (diaAtualEl) {
-        const [ano, mes, dia] = hojeISO.split('-');
-        diaAtualEl.textContent = `${dia}/${mes}/${ano}`;
-      }
-
-      // Atualiza inputs da aba Metas
-      document.getElementById('metaMes').value = db.metaMes;
-      document.getElementById('diasMes').value = db.diasMes;
-      document.getElementById('metaDia').value = db.metaDia.toFixed(2);
+      // Atualiza inputs de metas (caso existam na aba atual)
+      const metaMesEl = document.getElementById('metaMes');
+      const diasMesEl = document.getElementById('diasMes');
+      const metaDiaEl = document.getElementById('metaDia');
+      if (metaMesEl) metaMesEl.value = db.metaMes;
+      if (diasMesEl) diasMesEl.value = db.diasMes;
+      if (metaDiaEl) metaDiaEl.value = db.metaDia.toFixed(2);
 
       // Filtra lançamentos
       const lancMes = db.lancs.filter((x) => x.data && x.data.startsWith(mesSel));
-      const lancHoje = db.lancs.filter((x) => x.data === hojeISO);
+      const lancHoje = db.lancs.filter((x) => x.data === diaSel);
 
       const brutoMes = lancMes.filter((x) => x.tipo === 'ganho').reduce((s, x) => s + Number(x.valor), 0);
       const despMes = lancMes.filter((x) => x.tipo === 'gasto').reduce((s, x) => s + Number(x.valor), 0);
@@ -916,9 +1040,9 @@
       const kmHoje = lancHoje.filter((x) => x.tipo === 'ganho').reduce((s, x) => s + (Number(x.km) || 0), 0);
 
       const diasLancados = new Set(lancMes.map((x) => x.data)).size;
-      document.getElementById('subStatus').textContent = `Hoje · ${diasLancados}/${db.diasMes} dias lançados`;
-
-      // Atualiza Card Diário
+      const [aSel, mSel, dSel] = diaSel.split('-');
+      const labelDiaSub = diaSel === hojeISO ? 'Hoje' : `${dSel}/${mSel}`;
+      document.getElementById('subStatus').textContent = `${labelDiaSub} · ${diasLancados}/${db.diasMes} dias lançados`;
       const metaDia = db.metaDia;
       const faltaDia = Math.max(0, metaDia - liqHoje);
       const pctDia = metaDia > 0 ? Math.max(0, Math.min(100, (liqHoje / metaDia) * 100)) : 0;
@@ -976,16 +1100,27 @@
 
       // Atualiza Listas
       const emptyMsg = '<li class="py-4 text-center text-xs text-slate-500">Sem lançamentos neste período.</li>';
-      const emptyHojeMsg = '<li class="py-4 text-center text-xs text-slate-500">Sem lançamentos hoje.</li>';
+      const emptyHojeMsg = diaSel === hojeISO
+        ? '<li class="py-4 text-center text-xs text-slate-500">Sem lançamentos hoje.</li>'
+        : `<li class="py-4 text-center text-xs text-slate-500">Sem lançamentos em ${dSel}/${mSel}/${aSel}.</li>`;
       document.getElementById('listaHome').innerHTML = lancHoje.map((item) => buildListItem(item, false)).join('') || emptyHojeMsg;
       document.getElementById('listaLanc').innerHTML = lancMes.map((item) => buildListItem(item, true)).join('') || emptyMsg;
     }
 
     // Inicialização ao carregar a página
     window.onload = () => {
-      const hojeISO = new Date().toISOString().slice(0, 10);
+      const hoje = new Date();
+      const hojeISO = hoje.toISOString().slice(0, 10);
+      const seteDiasAtras = new Date(hoje);
+      seteDiasAtras.setDate(hoje.getDate() - 6);
+
       document.getElementById('dataLanc').value = hojeISO;
+      document.getElementById('diaFiltro').value = hojeISO;
       document.getElementById('mesFiltro').value = hojeISO.slice(0, 7);
+      document.getElementById('periodoInicioInput').value = seteDiasAtras.toISOString().slice(0, 10);
+      document.getElementById('periodoFimInput').value = hojeISO;
+      semanaOffset = 0;
+
       setTab('home');
       render();
     };
